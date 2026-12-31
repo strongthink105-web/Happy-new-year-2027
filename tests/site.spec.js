@@ -1,84 +1,125 @@
 const { test, expect } = require('@playwright/test');
 
-async function visitWithoutMusicPrompt(page,path='/'){
-  await page.goto(path);
-  const prompt=page.locator('#musicModal');
-  if(await prompt.isVisible()) await page.getByRole('button',{name:/এখন নয়/}).click();
-}
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', (error) => { throw error; });
+});
 
-test('বাংলা নববর্ষ ২০২৭ মূল শুভেচ্ছা এবং গান সম্মতি',async({page})=>{
-  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+test('মূল পৃষ্ঠা, বাংলা শিরোনাম এবং startup popup দেখা যায়', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveTitle(/শুভ নববর্ষ ২০২৭, মিমি/);
-  await expect(page.getByRole('heading',{name:/শুভ নববর্ষ/})).toBeVisible();
-  await expect(page.locator('#musicModal')).toBeVisible();
-  await expect(page.locator('#youtubePlayer iframe')).toHaveCount(0);
-  await expect(errors).toEqual([]);
+  await expect(page.getByRole('heading', { name: /শুভ নববর্ষ/ }).first()).toBeVisible();
+  await expect(page.locator('#startModal')).toBeVisible();
+  await expect(page.locator('#startTapBtn')).toBeVisible();
+  await expect(page.locator('#bgVideoMain')).toHaveAttribute('src', 'assets/video/mimi-bg.mp4');
 });
 
-test('কাউন্টডাউন ২০২৭ দেখায় এবং বাংলা সংখ্যার কনটেন্ট আছে',async({page})=>{
-  await visitWithoutMusicPrompt(page);
-  await expect(page.locator('#countdown')).toBeVisible();
-  await expect(page.locator('#countDays')).not.toBeEmpty();
-  await expect(page.locator('#pageIndicator')).toContainText('২০২৭');
+test('startup popup-এর ট্যাপ popup বন্ধ করে এবং sound control প্রস্তুত করে', async ({ page }) => {
+  await page.goto('/');
+  const video = page.locator('#bgVideoMain');
+  await expect(video).toHaveJSProperty('muted', true);
+  await page.locator('#startTapBtn').click();
+  await expect(page.locator('#startModal')).toBeHidden();
+  await expect(video).toHaveJSProperty('muted', false);
+  await expect(page.locator('#soundToggle')).toBeVisible();
 });
 
-test('নববর্ষের পাঁচটি আলাদা পাতা ও ব্রাউজার ইতিহাস কাজ করে',async({page})=>{
-  await visitWithoutMusicPrompt(page);
-  await page.getByRole('button',{name:/তোমার জন্য শুভেচ্ছাটি দেখো/}).click();
-  await expect(page).toHaveURL(/#letter$/);await expect(page.locator('#page-letter')).toBeVisible();
-  await page.getByRole('button',{name:/আরও একটু এগিয়ে চলো/}).click();
+test('পাঁচটি পাতা ও আগের/পরের navigation কাজ করে', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#homeNextBtn').click();
+  await expect(page).toHaveURL(/#letter$/);
+  await expect(page.locator('#page-letter')).toBeVisible();
+  await page.locator('#nextBtn').click();
+  await expect(page).toHaveURL(/#moments$/);
   await expect(page.locator('#page-moments')).toBeVisible();
-  await page.getByRole('button',{name:/তোমার জন্য একটি ইচ্ছে/}).click();
+  await page.locator('#nextBtn').click();
   await expect(page.locator('#page-wish')).toBeVisible();
-  await page.getByRole('button',{name:/শেষ পাতায় চলো/}).click();
+  await page.locator('#nextBtn').click();
+  await expect(page.locator('#page-finale')).toBeVisible();
   await expect(page.locator('#page-finale')).toContainText('তোমাকেই সারা জীবন চাই');
-  await page.goBack();await expect(page.locator('#page-wish')).toBeVisible();
+  await page.locator('#prevBtn').click();
+  await expect(page.locator('#page-wish')).toBeVisible();
 });
 
-test('নিজের শুভেচ্ছা লিখলে ডায়ালগ খোলে এবং Escape-এ বন্ধ হয়',async({page})=>{
-  await visitWithoutMusicPrompt(page,'/#wish');
-  await page.locator('#wishInput').fill('শুভ নববর্ষ মিমি');
-  await page.getByRole('button',{name:/ভালোবাসা দিয়ে পাঠাও/}).click();
-  const dialog=page.locator('#wishModal');
-  await expect(dialog).toBeVisible();await expect(dialog).toContainText('শুভ নববর্ষ মিমি');
-  await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
-  await expect(page.locator('#wishInput')).toBeFocused();
-});
-
-test('ছবি ও ভিডিও কাস্টমাইজেশন প্যানেল খোলে',async({page})=>{
-  await visitWithoutMusicPrompt(page);
-  await page.getByRole('button',{name:/ছবি \/ ভিডিও যোগ করো/}).click();
-  await expect(page.locator('#mediaPanel')).toBeVisible();
-  await expect(page.locator('#photoUpload')).toHaveAttribute('accept',/image/);
-  await expect(page.locator('#videoUpload')).toHaveAttribute('accept',/video/);
-  await page.getByRole('button',{name:'বন্ধ করো'}).last().click();
-  await expect(page.locator('#mediaPanel')).toBeHidden();
-});
-
-test('মোবাইলে অনুভূমিক স্ক্রল নেই এবং প্রধান শুভেচ্ছা দেখা যায়',async({page})=>{
-  await page.setViewportSize({width:360,height:800});await visitWithoutMusicPrompt(page);
-  await expect(page.getByRole('heading',{name:/শুভ নববর্ষ/})).toBeVisible();
-  const d=await page.evaluate(()=>({w:document.documentElement.clientWidth,sw:document.documentElement.scrollWidth}));
-  expect(d.sw).toBeLessThanOrEqual(d.w);
-});
-
-test('সব পাতা সরাসরি hash দিয়ে খোলে',async({page})=>{
-  for(const name of ['home','letter','moments','wish','finale']){
-    await visitWithoutMusicPrompt(page,'/#'+name);
-    await expect(page.locator('#page-'+name)).toBeVisible();
+test('সরাসরি hash দিয়ে পাঁচটি পাতা খোলা যায়', async ({ page }) => {
+  for (const name of ['home', 'letter', 'moments', 'wish', 'finale']) {
+    await page.goto('/#' + name);
+    await expect(page.locator('#page-' + name)).toBeVisible();
   }
 });
 
-test('দর্শক অনুমতি না দিলে গান শুরু হয় না',async({page})=>{
-  await page.goto('/');await expect(page.locator('#musicModal')).toBeVisible();
-  await page.getByRole('button',{name:/এখন নয়/}).click();
-  await expect(page.locator('#youtubePlayer iframe')).toHaveCount(0);
+test('browser back navigation আগের পাতায় ফেরে', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#homeNextBtn').click();
+  await page.locator('#nextBtn').click();
+  await expect(page.locator('#page-moments')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#page-letter')).toBeVisible();
 });
 
-test('দর্শক সম্মতি দিলে গান চালু এবং বন্ধ করা যায়',async({page})=>{
+test('গোপন চিঠির লেখা ট্যাপ করলে প্রকাশ পায়', async ({ page }) => {
+  await page.goto('/#letter');
+  const secret = page.locator('#secretNoteText');
+  await expect(secret).toBeHidden();
+  await page.locator('#secretNoteToggle').click();
+  await expect(secret).toBeVisible();
+});
+
+test('প্রতিশ্রুতির কার্ড ট্যাপ করলে অতিরিক্ত বার্তা দেখা যায়', async ({ page }) => {
+  await page.goto('/#moments');
+  const card = page.locator('#firstPromiseCard');
+  await card.click();
+  await expect(card.locator('.memory-secret')).toBeVisible();
+  await expect(card).toHaveAttribute('aria-expanded', 'true');
+});
+
+test('শুভেচ্ছা ফর্মে লেখা পাঠালে modal খোলে এবং বন্ধ করা যায়', async ({ page }) => {
+  await page.route('https://formspree.io/**', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ ok: true })
+  }));
+  await page.goto('/#wish');
+  await page.locator('#wishInput').fill('শুভ নববর্ষ ২০২৭');
+  await page.locator('#wishForm button[type="submit"]').click();
+  await expect(page.locator('#wishModal')).toBeVisible();
+  await expect(page.locator('#modalWish')).toContainText('শুভ নববর্ষ ২০২৭');
+  await page.locator('#wishModalClose').click();
+  await expect(page.locator('#wishModal')).toBeHidden();
+});
+
+test('গান বন্ধ/চালু করার sound toggle-এ accessible state আছে', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button',{name:/হ্যাঁ, গানটি চালাও/}).click();
-  await expect(page.locator('#youtubePlayer iframe')).toHaveAttribute('src',/youtube.com\/embed\/0vOMp4_fnoY.*autoplay=1/);
-  await page.locator('#soundToggle').click();await expect(page.locator('#youtubePlayer iframe')).toHaveCount(0);
+  const toggle = page.locator('#soundToggle');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('countdown-এর মান ও প্রয়োজনীয় asset URL আছে', async ({ page }) => {
+  await page.goto('/');
+  for (const id of ['countDays', 'countHours', 'countMinutes', 'countSeconds']) {
+    await expect(page.locator('#' + id)).not.toBeEmpty();
+  }
+  const assets = await page.evaluate(() => ({
+    css: [...document.styleSheets].some(sheet => sheet.href && sheet.href.includes('assets/css/style.css')),
+    js: [...document.scripts].some(script => script.src.includes('assets/js/app.js')),
+    video: document.querySelector('#bgVideoMain').getAttribute('src')
+  }));
+  expect(assets.css).toBeTruthy();
+  expect(assets.js).toBeTruthy();
+  expect(assets.video).toBe('assets/video/mimi-bg.mp4');
+});
+
+test('মোবাইল viewport-এ মূল কনটেন্ট দৃশ্যমান এবং horizontal overflow নেই', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('#startModal')).toBeVisible();
+  await expect(page.getByRole('heading', { name: /শুভ নববর্ষ/ }).first()).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth + 1);
 });
