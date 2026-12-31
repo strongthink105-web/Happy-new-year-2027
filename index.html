@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f0711">
+  <meta name="description" content="মিমির জন্য ভালোবাসা মাখানো শুভ নববর্ষ ২০২৭-এর সিনেমাটিক শুভেচ্ছা।">
+  <meta property="og:title" content="শুভ নববর্ষ ২০২৭, মিমি ❤️">
+  <meta property="og:description" content="নতুন বছরের প্রতিটি দিন তোমার জন্য হোক আনন্দময়। তোমাকে অনেক ভালোবাসি।">
+  <meta property="og:type" content="website">
+  <title>শুভ নববর্ষ ২০২৭, মিমি ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <!-- Fixed custom background video with built-in song (loops continuously) -->
+  <div class="video-stage" aria-hidden="true">
+    <video id="bgVideoBlur" class="bg-video-blur" src="assets/video/mimi-bg.mp4" autoplay muted loop playsinline preload="auto"></video>
+    <video id="bgVideoMain" class="bg-video-main" src="assets/video/mimi-bg.mp4" autoplay muted loop playsinline preload="auto"></video>
+  </div>
+  <div class="video-veil" aria-hidden="true"></div>
+  <canvas id="fireworks" aria-hidden="true"></canvas>
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <!-- 4-row flex column app shell: ZERO overlap between header, text, buttons & footer -->
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" data-go="home" aria-label="শুভ নববর্ষ ২০২৭">
+        <span class="brand-heart">✦</span>
+        <span>নববর্ষ ২০২৭</span>
+      </a>
+      <div class="chapter-indicator">২০২৭ <span>✦</span> মিমির জন্য</div>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">
+        <span>♫</span><span id="soundLabel">গান বন্ধ</span>
+      </button>
+    </header>
+
+    <main id="appMain">
+      <!-- Page 0: Cover -->
+      <section class="page" id="page-home" data-page="home" aria-labelledby="hero-title">
+        <p class="overline">নতুন বছরের প্রথম শুভেচ্ছা শুধু তোমার জন্য</p>
+        <p class="cover-pretitle">পুরোনো বছরের সব ক্লান্তি পেছনে ফেলে—</p>
+        <h1 class="hero-title" id="hero-title"><em>শুভ নববর্ষ</em> <span class="year">২০২৭</span></h1>
+        <p class="cover-copy">নতুন বছরের প্রতিটি সকাল তোমার জন্য বয়ে আনুক<br><em>নতুন স্বপ্ন, নতুন হাসি আর অফুরন্ত ভালোবাসা।</em></p>
+        <div class="divider-heart" aria-hidden="true">♥</div>
+        <div class="countdown" id="countdown" aria-label="নতুন বছরের কাউন্টডাউন">
+          <div class="countdown-box"><b id="countDays">০০</b><small>দিন</small></div>
+          <div class="countdown-box"><b id="countHours">০০</b><small>ঘণ্টা</small></div>
+          <div class="countdown-box"><b id="countMinutes">০০</b><small>মিনিট</small></div>
+          <div class="countdown-box"><b id="countSeconds">০০</b><small>সেকেন্ড</small></div>
+        </div>
+        <span class="nudge-wrap">
+          <button class="primary-action" id="homeNextBtn" type="button" data-go="letter">তোমার জন্য শুভেচ্ছাটি দেখো <span>✦</span></button>
+          <span class="nudge-pointer" id="homeNudge" aria-hidden="true" hidden>👆</span>
+        </span>
+      </section>
+
+      <!-- Page 1: Letter -->
+      <section class="page" id="page-letter" data-page="letter" aria-labelledby="letter-title" hidden>
+        <div class="glass-card">
+          <p class="chapter-label">০১ — নতুন বছরের শুভেচ্ছা</p>
+          <p class="eyebrow">২০২৭ সালের প্রথম কথাটি তোমার জন্য</p>
+          <h2 class="section-title" id="letter-title">শুভ হোক তোমার<br><em>প্রতিটি নতুন সকাল।</em></h2>
+          <p class="body-copy">প্রিয় মিমি, নতুন বছরের শুরুতে তোমাকে জানাই হৃদয়ের গভীর থেকে অনেক অনেক শুভেচ্ছা। ২০২৭ তোমার জীবনে নিয়ে আসুক আনন্দ, শান্তি, সাফল্য আর অসংখ্য সুন্দর মুহূর্ত।</p>
+          <p class="body-copy">তোমার প্রতিটি স্বপ্ন পূরণ হোক, প্রতিটি বাধা পেরিয়ে তুমি এগিয়ে যাও আরও সুন্দর ভবিষ্যতের দিকে। নতুন বছরের প্রতিটি দিন তোমার মুখে হাসি হয়ে ফুটে উঠুক।</p>
+          <span class="nudge-wrap">
+            <button class="secret-note-btn" id="secretNoteToggle" type="button" aria-expanded="false">আরও একটি গোপন কথা খোলো 💌</button>
+            <span class="nudge-pointer" id="secretNudge" aria-hidden="true" hidden>👆</span>
+          </span>
+          <p class="secret-note-text" id="secretNoteText" hidden>পৃথিবী যতই বদলে যাক, বছর যতই নতুন হোক—আমার হৃদয়ের সবচেয়ে নিরাপদ, সবচেয়ে প্রিয় জায়গাটা আজও শুধুই তোমার নামেই লেখা, মিমি।</p>
+          <span class="handwritten">শুভ নববর্ষ, মিমি <b>♥</b></span>
+        </div>
+      </section>
+
+      <!-- Page 2: Promises -->
+      <section class="page" id="page-moments" data-page="moments" aria-labelledby="moments-title" hidden>
+        <div class="glass-card">
+          <p class="chapter-label">০২ — নতুন বছরের স্বপ্ন</p>
+          <p class="eyebrow">২০২৭ হোক রঙিন, সুন্দর আর স্মরণীয়</p>
+          <h2 class="section-title" id="moments-title">নতুন বছরে তোমার জন্য<br><em>তিনটি সুন্দর চাওয়া।</em></h2>
+          <div class="memory-grid">
+            <button class="memory-card has-tap-guide" type="button" data-reveal aria-expanded="false" id="firstPromiseCard">
+              <span class="tap-guide" id="tapGuide" aria-hidden="true">
+                <span class="tap-ripple"></span>
+                <span class="tap-hand">👆</span>
+                <span class="tap-label">এখানে ট্যাপ করো</span>
+              </span>
+              <span class="memory-icon">✧</span>
+              <h3>স্বপ্নপূরণ</h3>
+              <p>তোমার মনের প্রতিটি সুন্দর স্বপ্ন সত্যি হোক।</p>
+              <p class="memory-secret" hidden>প্রতিটি ছোট স্বপ্নের পাশে আমি চুপচাপ হাত ধরে থাকব—তুমি কখনো একা নও।</p>
+              <span class="memory-tap-hint">প্রতিশ্রুতি দেখতে ছুঁয়ে দেখো</span>
+            </button>
+            <button class="memory-card" type="button" data-reveal aria-expanded="false">
+              <span class="memory-icon">❀</span>
+              <h3>আনন্দ আর শান্তি</h3>
+              <p>প্রতিটি দিন কাটুক নিশ্চিন্ত হাসি আর প্রশান্তিতে।</p>
+              <p class="memory-secret" hidden>ক্লান্ত সন্ধ্যায় কিংবা ঝড়ো দিনে—তোমার মন ভালো করার প্রথম ঠিকানা হতে চাই আমি।</p>
+              <span class="memory-tap-hint">প্রতিশ্রুতি দেখতে ছুঁয়ে দেখো</span>
+            </button>
+            <button class="memory-card" type="button" data-reveal aria-expanded="false">
+              <span class="memory-icon">♥</span>
+              <h3>ভালোবাসার উষ্ণতা</h3>
+              <p>তোমার চারপাশ ভরে থাকুক আপন মানুষের মমতায়।</p>
+              <p class="memory-secret" hidden>নতুন বছরের ৩৬৫ দিনের প্রতিটিতেই তোমাকে একটু বেশি করে ভালোবাসার প্রতিজ্ঞা।</p>
+              <span class="memory-tap-hint">প্রতিশ্রুতি দেখতে ছুঁয়ে দেখো</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page 3: Wish -->
+      <section class="page" id="page-wish" data-page="wish" aria-labelledby="wish-title" hidden>
+        <div class="glass-card">
+          <p class="chapter-label">০৩ — আমার মনের কথা</p>
+          <p class="eyebrow">নতুন বছরের শুভেচ্ছার সঙ্গে একটু ভালোবাসা</p>
+          <h2 class="section-title" id="wish-title">তোমাকে অনেক<br><em>ভালোবাসি, মিমি।</em></h2>
+          <p class="body-copy">নতুন বছরের এই বিশেষ দিনে তোমাকে শুধু এটুকুই বলতে চাই—তোমার হাসি আমার কাছে ভীষণ মূল্যবান। তোমার পাশে থেকে জীবনের আরও অনেক নতুন বছর উদ্‌যাপন করতে চাই।</p>
+          <div class="wish-nudge-wrap">
+            <div class="wish-nudge" id="wishNudge" aria-hidden="true" hidden>
+              <span>তোমার একটা ইচ্ছে এখানে লিখে পাঠাও</span>
+              <b>↓</b>
+            </div>
+            <form id="wishForm" class="wish-form">
+            <label class="sr-only" for="wishInput">মিমির জন্য একটি শুভকামনা লেখো</label>
+            <input id="wishInput" name="wish" maxlength="180" placeholder="তোমার নতুন বছরের শুভেচ্ছা লিখে দাও…" autocomplete="off" required>
+            <button type="submit" class="send-wish">পাঠাও ♡</button>
+          </form>
+          </div>
+          <p class="wish-feedback" id="wishFeedback" role="status" aria-live="polite"></p>
+          <div class="saved-wishes" id="savedWishes" aria-label="সংরক্ষিত শুভেচ্ছা"></div>
+          <button class="share-button" id="shareButton" type="button">নববর্ষের শুভেচ্ছাটি ভাগ করে নাও ↗</button>
+        </div>
+      </section>
+
+      <!-- Page 4: Finale -->
+      <section class="page" id="page-finale" data-page="finale" aria-labelledby="finale-title" hidden>
+        <div class="glass-card">
+          <p class="chapter-label">০৪ — ২০২৭-এর প্রথম ভালোবাসা</p>
+          <div class="final-heart" aria-hidden="true">♥</div>
+          <h2 class="section-title" id="finale-title">শুভ নববর্ষ<br><em>প্রিয় মিমি!</em></h2>
+          <p class="body-copy">নতুন বছরের প্রতিটি মুহূর্ত তোমার জন্য হোক আনন্দে ভরা। তোমার সব স্বপ্ন পূরণ হোক, আর জীবনের প্রতিটি পথে তোমার মুখে থাকুক হাসি।</p>
+          <p class="finale-quote">“তোমাকে অনেক ভালোবাসি।<br>তোমাকেই সারা জীবন চাই।”</p>
+          <div class="finale-actions">
+            <button class="secondary-pill" id="celebrateBtn" type="button">আতশবাজি ফোটাও ✨</button>
+            <button class="primary-action" data-go="home" type="button">আবার শুরু থেকে পড়ো <span>↻</span></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Dedicated Navigation Dock row (never overlaps text!) -->
+    <nav class="page-controls" id="pageControls" aria-label="পাতা পরিবর্তন" hidden>
+      <button class="nav-btn" id="prevBtn" type="button" data-go="home">← আগের পাতা</button>
+      <button class="primary-action" id="nextBtn" type="button" data-go="moments">পরবর্তী পাতা ↗</button>
+      <span class="final-page-mark" id="finalMark" hidden>মিমির জন্য ♥</span>
+    </nav>
+
+    <footer class="footer">
+      <span>শুভ নববর্ষ ২০২৭</span>
+      <span>♥ মিমির জন্য, ভালোবাসা দিয়ে সাজানো</span>
+    </footer>
+  </div>
+
+  <!-- Tap-to-Start Popup (unlocks synced video + song audio cleanly on all browsers) -->
+  <div class="overlay-modal" id="startModal" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">♫</div>
+      <p class="eyebrow">মিমির জন্য ভালোবাসার উপহার</p>
+      <h2 id="startTitle">গান ও ভিডিও<br><em>একসাথে চালু করো</em></h2>
+      <div class="volume-alert" role="alert">
+        <strong>🔉 সাউন্ড কমাও, গান শুরু হবে!</strong>
+        <span>রাতের বেলা হঠাৎ বেশি সাউন্ড যেন না লাগে—চালু করার আগে প্লিজ তোমার ফোনের ভলিউমটা একটু কমিয়ে নাও। কম সাউন্ডে শুনলে অনুভূতিটা আরও সুন্দর লাগবে।</span>
+      </div>
+      <p>নিচের বাটনে ট্যাপ করলে ব্যাকগ্রাউন্ড ভিডিও আর গান একসাথে মিলেমিশে চলতে থাকবে—শেষ হলে আবার নিজে থেকেই শুরু হবে।</p>
+      <button class="primary-action" id="startTapBtn" type="button">এখানে ট্যাপ দিয়ে চালু করুন <span>♫</span></button>
+      <span class="modal-hint">উপরে ডানপাশ থেকে যেকোনো সময় গান বন্ধ বা চালু করা যাবে</span>
+    </div>
+  </div>
+
+  <!-- Wish Modal -->
+  <div class="overlay-modal" id="wishModal" role="dialog" aria-modal="true" aria-labelledby="wishModalTitle" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="wishModalClose" type="button" aria-label="বন্ধ করো">×</button>
+      <div class="modal-icon" aria-hidden="true">♥</div>
+      <p class="eyebrow">ভালোবাসা দিয়ে পাঠানো একটি ইচ্ছে</p>
+      <h2 id="wishModalTitle">কী <em>সুন্দর কথা!</em></h2>
+      <p id="modalWish"></p>
+      <button class="primary-action" id="wishModalDone" type="button">এই অনুভূতিটুকু রেখে দাও <span>♥</span></button>
+    </div>
+  </div>
+</body>
+</html>
